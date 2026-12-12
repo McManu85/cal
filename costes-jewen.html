@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jewen · Costes y punto de equilibrio</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#0f1d1a,#e9f2ee);--mute:light-dark(#55665f,#9db3aa);--line:light-dark(#dfe7e3,#24352f);--panel:light-dark(#f4f8f6,#13221e);--green:#00463c;--lime:#e6f5c8;--acc:light-dark(#0a7a5f,#5fd6ad);--coral:#ff6f59}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--green);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:0}
+.hwrap{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(30px,4.4vw,46px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+header p{margin:6px 0 0;color:var(--lime);max-width:60ch}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px}
+.kpi b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Inter Tight",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--lime)}
+.kpi.neg b{color:var(--coral)}
+nav{max-width:1240px;margin:20px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px 8px 0 0;font-weight:600;white-space:nowrap;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:28px 48px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.right{position:sticky;top:16px;align-self:start}}
+.grp{border:1px solid var(--line);border-radius:10px;padding:14px 16px 6px;margin-bottom:16px;background:var(--panel)}
+.grp h2{font:600 17px/1.2 "Inter Tight",sans-serif;margin:0 0 6px}
+.grp .note{font-size:13px;color:var(--mute);margin:0 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:6px 0}
+.row label{font-size:14px}
+.row output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.row input{grid-column:1/-1;width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--acc) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--acc) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--acc);margin-top:-8px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--acc)}
+input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.seg button{font:500 14px Inter,sans-serif;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+#loc button[aria-pressed=true]{background:var(--lime);color:var(--green);border-color:var(--lime)}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h3{font:600 17px/1.25 "Inter Tight",sans-serif;margin:0 0 10px}
+.fig{position:relative;height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.stack{display:flex;height:22px;border-radius:4px;overflow:hidden;margin:4px 0 10px}
+.stack i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:right;font-weight:600;padding:5px 0 5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0}
+td{padding:5px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.multi td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
+.multi td:first-child{text-align:left;padding-left:0;white-space:normal}
+.scroll{overflow-x:auto}
+td .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+tr.tot td{font-weight:600;border-bottom:0}
+.bars .b{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.bars .track{position:relative;height:20px}
+.bars .track i{position:absolute;top:0;height:100%;border-radius:3px}
+.bars .track .zero{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--mute)}
+.bars .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{font:500 14px Inter,sans-serif;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.foot{font-size:13px;color:var(--mute)}
+.warn{color:var(--coral);font-weight:600}
+</style></head><body>
+
+<header class="pad">
+  <div class="hwrap">
+    <div>
+      <h1 id="title">Costes y punto de equilibrio</h1>
+      <p id="sub"></p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="hwrap" style="margin-top:14px;justify-content:flex-start;align-items:center"><span style="color:var(--lime);font-size:14px">Ubicación:</span><div class="seg" id="loc" role="group" aria-label="Ubicación"><button type="button" data-l="bou">El Boulevard (30 días)</button><button type="button" data-l="park">Parque de Wendy (vie–dom, 13 días)</button></div></div>
+  <nav id="tabs" aria-label="Máquinas"></nav>
+</header>
+
+<main class="pad">
+  <div class="left" id="controls"></div>
+  <div class="right" id="right"></div>
+</main>
+
+<script>
+{
+const nay=P=>Math.max(.015,P*(P<=2?.012:P<=5?.0105:P<=10?.0085:.007));
+const SALE=(p,iva,vol,u,pmax)=>({t:'Venta',items:[['precio','Precio de venta medio (con IVA)',.5,pmax,.05,p,'€'],['iva','IVA',0,21,1,iva,'%'],['vol','Volumen previsto',0,vol*5,1,vol,u+'/día'],['dias','Días abiertos al mes',8,31,1,30,'días']]});
+const FIX=(alq,sum,otf)=>({t:'Gastos fijos al mes',note:'Boulevard: 1.750 €/mes + IVA por las tres (reparto del presupuesto de CBRE); la luz la paga el centro. Parque de Wendy: alquiler 0 y 100 €/mes por máquina de suministros (línea Luz). Coste de máquina precargado a 0: el cálculo es solo de caja.',items:[['alq','Alquiler del espacio (sin IVA)',0,3000,10,alq,'€'],['luz','Luz',0,300,5,0,'€'],['sum','Otros suministros (agua, internet)',0,600,5,sum,'€'],['seg','Seguro de RC (250 €/año entre las tres)',0,100,1,7,'€'],['otf','Software, limpieza y otros',0,600,5,otf,'€'],['nay','Cuota Nayax del lector (sin IVA)',0,60,1,15,'€'],['inv','Coste de la máquina (amortización)',0,60000,250,0,'€'],['amo','Amortizar en',12,96,6,48,'meses']]});
+const PERS={t:'Colaborador',seg:true,items:[['sueldo','Sueldo fijo (coste empresa)',0,3500,25,600,'€/mes','fijo'],['pven','Porcentaje sobre ventas',0,40,.5,10,'%','ventas'],['pben','Porcentaje sobre beneficio',0,60,1,15,'%','beneficio']]};
+const CUP=[['vcal','Vaso caliente 12 oz',0,.3,.005,.07,'€'],['vfri','Vaso frío 500 ml',0,.3,.005,.09,'€'],['tapa','Tapa',0,.3,.005,.07,'€'],['pfri','Bebidas con hielo',0,100,5,10,'%'],['imp','Recargo de importación',0,60,5,30,'%']];
+const cup=V=>((1-V.pfri/100)*V.vcal+V.pfri/100*V.vfri+V.tapa)*(1+V.imp/100);
+const COM=['com','Extra tarjetas corporativas/internacionales (media)',0,.1,.005,.01,'€/ud'];
+const M=[
+ {id:'robot',name:'Café Robot',u:'café',us:'cafés',sub:'Kalerm + brazo · precios de la carta, factura La Brasileña y leche Lacturale.',groups:[SALE(2.2,10,60,'cafés',4),
+  {t:'Ingredientes y consumibles',note:'Ticket medio 2,20 €: precios de la carta (Normal 1,20–2,80 €; XL +0,50; hielo +0,70; avena +0,40) ponderados con una mezcla supuesta (60 % Normal, 30 % XL, 10 % hielo, 10 % avena). Medias: 12 g de café, 135 ml de leche (90 % entera a 0,97 €/L + 10 % avena a 2,20 €/L) y 9 g de sirope y azúcar. Café 24,05 €/kg. Vasos de China: caliente 0,07 €, frío 0,09 €, tapa 0,07 €, más importación.',items:[
+   ['gcafe','Café molido por bebida',7,20,.5,12,'g'],['pcafe','Precio del café',10,40,.05,24.05,'€/kg'],['leche','Leche media por bebida',0,300,5,135,'ml'],['pleche','Precio de la leche (sin IVA)',.5,3,.01,1.09,'€/L'],['sir','Sirope medio por bebida',0,30,1,9,'g'],['psir','Precio del sirope',3,20,.1,9,'€/kg'],...CUP,['otros','Agua, palito, merma',0,.2,.01,.03,'€/ud'],COM]},
+  FIX(750,30,70),PERS],
+  parts:V=>[['Café',V.gcafe/1000*V.pcafe,'#00463c'],['Leche',V.leche/1000*V.pleche,'#7fb8a4'],['Sirope',V.sir/1000*V.psir,'#c7a26b'],['Vaso y tapa',cup(V),'#9aa7b8'],['Agua, palito, merma',V.otros,'#c9d6cf']]},
+ {id:'trabajadores',name:'Café Trabajadores',u:'café',us:'cafés',sub:'CF300 del pasillo de personal · café en grano, leche en polvo y solubles. Cantidades estimadas.',groups:[SALE(1.5,10,40,'cafés',3),
+  {t:'Ingredientes y consumibles',note:'Café a precio de factura (24,05 €/kg); leche en polvo a 13,60 €/kg. Gramos y solubles: supuestos.',items:[
+   ['gcafe','Café molido por bebida',5,14,.5,8,'g'],['pcafe','Precio del café',10,40,.05,24.05,'€/kg'],['gpol','Leche en polvo media por bebida',0,25,.5,8,'g'],['ppol','Precio de la leche en polvo',3,25,.05,13.6,'€/kg'],['gsol','Solubles medios (cacao, té, descafeinado)',0,20,.5,3,'g'],['psol','Precio de los solubles',3,40,.5,12,'€/kg'],...CUP,['otros','Agua, palito, merma',0,.2,.01,.02,'€/ud'],COM]},
+  FIX(450,10,15),PERS],
+  parts:V=>[['Café',V.gcafe/1000*V.pcafe,'#00463c'],['Leche en polvo',V.gpol/1000*V.ppol,'#7fb8a4'],['Solubles',V.gsol/1000*V.psol,'#c7a26b'],['Vaso y tapa',cup(V),'#9aa7b8'],['Agua, palito, merma',V.otros,'#c9d6cf']]},
+ {id:'pinkpop',name:'Pink Pop',u:'paquete',us:'paquetes',sub:'Pink Pop N(AI)L · paquetes de uñas a 10 €. Coste medio del paquete: 1,50 €.',groups:[SALE(10,21,5,'paquetes',20),
+  {t:'Producto y consumibles',note:'Coste medio del paquete: 1,50 €. Envío y consumibles: supuestos.',items:[
+   ['ppaq','Coste de compra del paquete (media)',0,10,.05,1.5,'€'],['penv','Envío e importación por paquete',0,3,.05,.4,'€'],['pcon','Consumibles de la máquina por servicio',0,2,.05,.2,'€'],COM]},
+  FIX(550,10,15),PERS],
+  parts:V=>[['Paquete de uñas',V.ppaq,'#c2185b'],['Envío e importación',V.penv,'#e8a0bf'],['Consumibles',V.pcon,'#c9d6cf']]}
+];
+const GL={id:'global',name:'Global',groups:[{t:'Gastos comunes al mes',note:'Lo que no depende de una máquina concreta.',items:[['trf','Gasto de transferencia Nayax',0,20,1,4,'€'],['ges','Gestoría y otros comunes',0,600,5,0,'€']]}]};
+const ALL=[...M,GL];
+const DEF={};ALL.forEach(m=>{DEF[m.id]={modo:'beneficio'};m.groups.forEach(g=>g.items.forEach(i=>DEF[m.id][i[0]]=i[5]))});
+let S=JSON.parse(JSON.stringify(DEF));
+let cur='robot';
+const eur=(x,d=2)=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d}).format(x);
+const num=(x,d=0)=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}).format(x);
+const dec=s=>{const p=String(s).split('.')[1];return p?p.length:0};
+const fmt=(i,v)=>{const u=i[6];if(u==='€'||u.startsWith('€/'))return (i[4]>=1?eur(v,0):eur(v,Math.max(2,dec(i[4]))))+(u.startsWith('€/')?u.slice(1):'');return num(v,dec(i[4]))+' '+u};
+const $=id=>document.getElementById(id);
+
+function model(m){
+ const V=S[m.id],P=V.precio,Pn=P/(1+V.iva/100);
+ const parts=[...m.parts(V),['Comisión Nayax',nay(P)+V.com,'#ff6f59']];
+ const cv=parts.reduce((a,p)=>a+p[1],0),u=Pn-cv;
+ const amort=V.amo?V.inv/V.amo:0,F=V.alq+(V.luz||0)+V.sum+V.seg+V.otf+V.nay+amort;
+ const staff=q=>V.modo==='fijo'?V.sueldo:V.modo==='ventas'?q*Pn*V.pven/100:Math.max(0,q*u-F)*V.pben/100;
+ let be;
+ if(V.modo==='fijo')be=u>0?(F+V.sueldo)/u:Infinity;
+ else if(V.modo==='ventas'){const uu=u-Pn*V.pven/100;be=uu>0?F/uu:Infinity}
+ else be=u>0?F/u:Infinity;
+ const qm=V.vol*V.dias,st=staff(qm),profit=qm*u-F-st;
+ return{V,P,Pn,parts,cv,u,amort,F,staff,be,qm,st,profit};
+}
+
+function renderControls(m){
+ $('controls').innerHTML=m.groups.map(g=>`<section class="grp"><h2>${g.t}</h2>${g.note?`<p class="note">${g.note}</p>`:''}${g.seg?`<div class="seg" role="group" aria-label="Modo de retribución">${[['fijo','Sueldo fijo'],['ventas','% de ventas'],['beneficio','% de beneficio']].map(x=>`<button type="button" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>`:''}${g.items.map(i=>`<div class="row" data-mode="${i[7]||''}"><label for="s_${i[0]}">${i[1]}</label><output id="o_${i[0]}"></output><input type="range" id="s_${i[0]}" min="${i[2]}" max="${i[3]}" step="${i[4]}"></div>`).join('')}</section>`).join('')+`<p class="foot"><button class="btn" id="reset" type="button">Restablecer ${m.id==='global'?'gastos comunes':'esta máquina'}</button></p>`;
+ $('reset').onclick=()=>{S[m.id]=JSON.parse(JSON.stringify(DEF[m.id]));if(m.id!=='global')applyLoc(m);sync(m);calc()};
+ sync(m);
+}
+function sync(m){
+ const V=S[m.id];
+ m.groups.forEach(g=>g.items.forEach(i=>{const el=$('s_'+i[0]);el.value=V[i[0]];el.style.setProperty('--p',((V[i[0]]-i[2])/(i[3]-i[2])*100)+'%');$('o_'+i[0]).textContent=fmt(i,V[i[0]])}));
+ document.querySelectorAll('#controls .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===V.modo));
+ document.querySelectorAll('.row[data-mode]').forEach(r=>{if(r.dataset.mode)r.hidden=r.dataset.mode!==V.modo});
+}
+$('controls').addEventListener('input',e=>{if(e.target.type!=='range')return;const m=ALL.find(x=>x.id===cur);S[cur][e.target.id.slice(2)]=+e.target.value;sync(m);calc()});
+$('controls').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;S[cur].modo=b.dataset.m;sync(ALL.find(x=>x.id===cur));calc()});
+
+const kpi=(v,l,neg)=>`<div class="kpi${neg?' neg':''}"><b>${v}</b><span>${l}</span></div>`;
+const tbl=rows=>rows.map(r=>`<tr${r[2]?' class="tot"':''}><td>${r[0]}</td><td${r[3]?' class="warn"':''}>${r[1]}</td></tr>`).join('');
+
+function calcMachine(m){
+ const r=model(m),V=r.V,beDay=r.be/V.dias;
+ $('kpis').innerHTML=kpi(eur(r.cv),'coste por '+m.u)+kpi(eur(r.u),'margen por '+m.u+' (sin IVA)')+kpi(isFinite(beDay)?num(Math.ceil(beDay)):'No llega',m.us+'/día para cubrir gastos',!isFinite(beDay)||beDay>V.vol)+kpi(eur(r.profit,0),'para Jewen/mes al volumen previsto',r.profit<0);
+ const stl={fijo:'Colaborador (sueldo fijo)',ventas:`Colaborador (${num(V.pven,1)} % de ventas)`,beneficio:`Colaborador (${num(V.pben,0)} % del beneficio)`}[V.modo];
+ $('ctitle').textContent=isFinite(beDay)?`Con ${num(Math.ceil(beDay))} ${m.us} al día se cubren todos los gastos`:'Con estos valores el margen no cubre los gastos';
+ $('stack').innerHTML=r.parts.map(p=>`<i style="width:${p[1]/r.cv*100}%;background:${p[2]}" title="${p[0]}"></i>`).join('');
+ $('esc').innerHTML=r.parts.map(p=>`<tr><td><span class="sw" style="background:${p[2]}"></span>${p[0]}</td><td>${eur(p[1],3)}</td></tr>`).join('')+tbl([['Coste variable',eur(r.cv,3),1],['Precio sin IVA',eur(r.Pn,3)],['Margen de contribución',eur(r.u,3)+' · '+num(r.u/r.Pn*100,0)+' %',1]]);
+ $('pl').innerHTML=tbl([[`${m.us[0].toUpperCase()+m.us.slice(1)} vendidos`,num(r.qm)+' ('+num(V.vol)+'/día)'],['Ventas sin IVA',eur(r.qm*r.Pn,0)],['Coste variable',eur(-r.qm*r.cv,0)],['Alquiler',eur(-V.alq,0)],['Luz',eur(-(V.luz||0),0)],['Suministros',eur(-V.sum,0)],['Seguro de RC',eur(-V.seg,0)],['Software, limpieza y otros',eur(-V.otf,0)],['Cuota Nayax',eur(-V.nay,0)],['Amortización máquina',eur(-r.amort,0)],[stl,eur(-r.st,0)],['Para Jewen (antes de impuestos)',eur(r.profit,0),1,r.profit<0]]);
+ draw(m,r);
+}
+function calcGlobal(){
+ const rs=M.map(m=>[m,model(m)]),G=S.global;
+ const tot=k=>rs.reduce((a,[m,r])=>a+k(r),0);
+ const ventas=tot(r=>r.qm*r.Pn),cvar=tot(r=>r.qm*r.cv),fij=tot(r=>r.F),pers=tot(r=>r.st),com=G.trf+G.ges;
+ const ben=tot(r=>r.profit)-com;
+ const neg=rs.filter(([m,r])=>r.profit<0).length;
+ $('kpis').innerHTML=kpi(eur(ventas,0),'ventas/mes sin IVA')+kpi(eur(ben,0),'para Jewen/mes, las tres',ben<0)+kpi(num(ventas?ben/ventas*100:0,0)+' %','margen sobre ventas',ben<0)+kpi(neg?neg+' en pérdidas':'Todas en positivo','máquinas',neg>0);
+ const mx=Math.max(1,...rs.map(([m,r])=>Math.abs(r.profit)),Math.abs(ben));
+ const hasNeg=rs.some(([m,r])=>r.profit<0)||ben<0||com>0,zero=hasNeg?50:0,scale=hasNeg?50:100;
+ const bar=(name,v)=>{const w=Math.abs(v)/mx*scale,left=v>=0?zero:zero-w;return `<div class="b"><span>${name}</span><div class="track">${hasNeg?`<span class="zero" style="left:${zero}%"></span>`:''}<i style="left:${left}%;width:${w}%;background:${v<0?'var(--coral)':'var(--acc)'}"></i></div><span class="v${v<0?' warn':''}">${eur(v,0)}</span></div>`};
+ $('ctitle').textContent=ben>=0?`Las tres máquinas dejan a Jewen ${eur(ben,0)} al mes`:`Las tres máquinas pierden ${eur(-ben,0)} al mes`;
+ $('gbars').innerHTML=rs.map(([m,r])=>bar(m.name,r.profit)).join('')+(com?bar('Gastos comunes',-com):'')+bar('Total',ben);
+ const col=f=>rs.map(([m,r])=>`<td>${f(m,r)}</td>`).join('');
+ const rows=[['Precio de venta (con IVA)',(m,r)=>eur(r.P)],['Volumen previsto',(m,r)=>num(r.V.vol)+'/día'],['Coste por unidad',(m,r)=>eur(r.cv)],['Margen por unidad',(m,r)=>eur(r.u)],['Punto de equilibrio',(m,r)=>isFinite(r.be)?num(Math.ceil(r.be/r.V.dias))+'/día':'No llega'],['Ventas/mes sin IVA',(m,r)=>eur(r.qm*r.Pn,0)],['Coste variable',(m,r)=>eur(-r.qm*r.cv,0)],['Gastos fijos',(m,r)=>eur(-r.F,0)],['Colaborador',(m,r)=>eur(-r.st,0)],['Para Jewen',(m,r)=>`<span class="${r.profit<0?'warn':''}">${eur(r.profit,0)}</span>`]];
+ $('gtab').innerHTML=`<thead><tr><th></th>${rs.map(([m])=>`<th>${m.name}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+rows.map((x,i)=>{const totc=i===5?eur(ventas,0):i===6?eur(-cvar,0):i===7?eur(-fij,0):i===8?eur(-pers,0):i===9?`<span class="${tot(r=>r.profit)<0?'warn':''}">${eur(tot(r=>r.profit),0)}</span>`:'';return `<tr${i===9?' class="tot"':''}><td>${x[0]}</td>${col(x[1])}<td>${totc}</td></tr>`}).join('')+`<tr><td>Gastos comunes</td>${rs.map(()=>'<td></td>').join('')}<td>${eur(-com,0)}</td></tr><tr class="tot"><td>Total para Jewen</td>${rs.map(()=>'<td></td>').join('')}<td class="${ben<0?'warn':''}">${eur(ben,0)}</td></tr></tbody>`;
+}
+function calc(){cur==='global'?calcGlobal():calcMachine(ALL.find(x=>x.id===cur))}
+
+function layout(){
+ const m=ALL.find(x=>x.id===cur);
+ $('tabs').innerHTML=ALL.map(x=>`<a href="#${x.id}"${x.id===cur?' aria-current="page"':''}>${x.name}</a>`).join('');
+ $('title').textContent=cur==='global'?'Las tres máquinas juntas':m.name+': coste y punto de equilibrio';
+ $('sub').textContent=cur==='global'?'Suma de las pestañas de cada máquina más los gastos comunes. Cada máquina se ajusta en su pestaña.':m.sub+' Mueve cualquier mando.';
+ $('right').innerHTML=cur==='global'
+  ?`<div class="card"><h3 id="ctitle"></h3><div class="bars" id="gbars"></div></div><div class="card"><h3>Cuenta mensual por máquina</h3><div class="scroll"><table class="multi" id="gtab"></table></div></div><p class="foot">Precios de venta con IVA; cuentas sin IVA.</p>`
+  :`<div class="card"><h3 id="ctitle"></h3><div class="fig" id="fig"><svg id="svg"></svg></div></div><div class="card"><h3>Escandallo de un ${m.u}</h3><div class="stack" id="stack"></div><table id="esc"></table></div><div class="card"><h3>Cuenta mensual al volumen previsto</h3><table id="pl"></table></div><p class="foot">Precios de venta con IVA; márgenes y cuenta mensual sin IVA.</p>`;
+ renderControls(m);calc();
+ if(cur!=='global'){fig=$('fig');ro.disconnect();ro.observe(fig)}
+}
+let fig=null;
+const ro=new ResizeObserver(()=>{if(cur!=='global')calc()});
+function draw(m,r){
+ const svg=$('svg');if(!fig||!svg)return;
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ const V=r.V,L=W<520?44:56,R=W<520?14:24,T=18,B=40,beDay=r.be/V.dias;
+ let xmax=Math.max(m.id==='pinkpop'?10:40,V.vol*1.4,isFinite(beDay)?beDay*1.5:0);
+ const rnd=xmax<=20?5:20;xmax=Math.min(Math.ceil(xmax/rnd)*rnd,1500);
+ const N=60,pts=[...Array(N+1)].map((_,k)=>{const d=xmax*k/N,q=d*V.dias;return{d,rev:q*r.Pn,cost:q*r.cv+r.F+r.staff(q)}});
+ const ymax=Math.max(...pts.map(p=>Math.max(p.rev,p.cost)))*1.08;
+ const x=d=>L+(W-L-R)*d/xmax,y=v=>T+(H-T-B)*(1-v/ymax);
+ const step=xmax<=20?5:xmax<=80?10:xmax<=200?(W<520?50:25):(W<520?100:50);
+ let s='';
+ [0,1,2,3,4].map(k=>ymax*k/4).forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v>=1000?num(v/1000,v<10000?1:0)+' k':num(v)}</text>`});
+ for(let d=0;d<=xmax;d+=step)s+=`<text x="${x(d)}" y="${H-B+18}" text-anchor="middle">${d}</text>`;
+ s+=`<text x="${W-R}" y="${H-4}" text-anchor="end">${m.us} al día</text>`;
+ const path=k=>pts.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+','+y(p[k]).toFixed(1)).join('');
+ const area=path('rev')+pts.slice().reverse().map(p=>'L'+x(p.d).toFixed(1)+','+y(p.cost).toFixed(1)).join('')+'Z';
+ s+=`<clipPath id="cp"><rect x="${isFinite(beDay)?x(beDay):W}" y="0" width="${W}" height="${H}"/></clipPath><path d="${area}" fill="var(--acc)" opacity=".14" clip-path="url(#cp)"/>`;
+ s+=`<path d="${path('cost')}" fill="none" stroke="var(--coral)" stroke-width="3"/><path d="${path('rev')}" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
+ const last=pts[N],ly1=y(last.rev),ly2=y(last.cost),sep=Math.abs(ly1-ly2)<18?(ly1<ly2?-9:9):0;
+ s+=`<text x="${W-R-4}" y="${ly1-8+sep}" text-anchor="end" style="fill:var(--acc);font-weight:600">Ingresos</text><text x="${W-R-4}" y="${ly2+18-sep}" text-anchor="end" style="fill:var(--coral);font-weight:600">Costes</text>`;
+ if(isFinite(beDay)&&beDay<=xmax){const bx=x(beDay),by=y(beDay*V.dias*r.Pn);s+=`<line x1="${bx}" x2="${bx}" y1="${by}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${bx}" cy="${by}" r="6" fill="var(--ink)"/><text x="${bx+(bx>W*.6?-10:10)}" y="${by-12}" text-anchor="${bx>W*.6?'end':'start'}" style="fill:var(--ink);font-weight:600">${num(Math.ceil(beDay))}/día</text>`}
+ if(V.vol>0&&V.vol<=xmax){const vx=x(V.vol);s+=`<line x1="${vx}" x2="${vx}" y1="${T}" y2="${H-B}" stroke="var(--mute)"/><text x="${vx+6}" y="${T+12}" style="font-size:12px">previsto ${num(V.vol)}</text>`}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+const LOC={robot:[750,30],trabajadores:[450,10],pinkpop:[550,10]};let loc='bou';
+function applyLoc(m){const [a,l]=LOC[m.id];S[m.id].alq=loc==='bou'?a:0;S[m.id].luz=loc==='bou'?0:100;S[m.id].sum=loc==='bou'?l:0;S[m.id].dias=loc==='bou'?30:13}
+function paintLoc(){document.querySelectorAll('#loc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===loc))}
+$('loc').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;loc=b.dataset.l;M.forEach(applyLoc);paintLoc();layout()});
+paintLoc();
+function route(){const h=location.hash.slice(1);cur=ALL.some(x=>x.id===h)?h:'robot';layout()}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body></html>
