@@ -74,7 +74,7 @@ tr.tot td{font-weight:600;border-bottom:0}
     </div>
     <div class="kpis" id="kpis"></div>
   </div>
-  <div class="hwrap" style="margin-top:14px;justify-content:flex-start;align-items:center"><span style="color:var(--lime);font-size:14px">Ubicación:</span><div class="seg" id="loc" role="group" aria-label="Ubicación"><button type="button" data-l="bou">El Boulevard (30 días)</button><button type="button" data-l="park">Parque de Wendy (vie–dom, 13 días)</button></div></div>
+  <div class="hwrap" style="margin-top:14px;justify-content:flex-start;align-items:center"><span style="color:var(--lime);font-size:14px">Ubicación:</span><div class="seg" id="loc" role="group" aria-label="Ubicación"><button type="button" data-l="bou">El Boulevard (30 días)</button><button type="button" data-l="park">Parque de Wendy (vie–dom, 13 días)</button><button type="button" data-l="local">Local híbrido (30 días)</button></div></div>
   <nav id="tabs" aria-label="Máquinas"></nav>
 </header>
 
@@ -87,7 +87,7 @@ tr.tot td{font-weight:600;border-bottom:0}
 {
 const nay=P=>Math.max(.015,P*(P<=2?.012:P<=5?.0105:P<=10?.0085:.007));
 const SALE=(p,iva,vol,u,pmax)=>({t:'Venta',items:[['precio','Precio de venta medio (con IVA)',.5,pmax,.05,p,'€'],['iva','IVA',0,21,1,iva,'%'],['vol','Volumen previsto',0,vol*5,1,vol,u+'/día'],['dias','Días abiertos al mes',8,31,1,30,'días']]});
-const FIX=(alq,sum,otf)=>({t:'Gastos fijos al mes',note:'Boulevard: 1.750 €/mes + IVA por las tres (reparto del presupuesto de CBRE); la luz la paga el centro. Parque de Wendy: alquiler 0 y 100 €/mes por máquina de suministros (línea Luz). Coste de máquina precargado a 0: el cálculo es solo de caja.',items:[['alq','Alquiler del espacio (sin IVA)',0,3000,10,alq,'€'],['luz','Luz',0,300,5,0,'€'],['sum','Otros suministros (agua, internet)',0,600,5,sum,'€'],['seg','Seguro de RC (250 €/año entre las tres)',0,100,1,7,'€'],['otf','Software, limpieza y otros',0,600,5,otf,'€'],['nay','Cuota Nayax del lector (sin IVA)',0,60,1,15,'€'],['inv','Coste de la máquina (amortización)',0,60000,250,0,'€'],['amo','Amortizar en',12,96,6,48,'meses']]});
+const FIX=(alq,sum,otf)=>({t:'Gastos fijos al mes',note:'Boulevard: 1.750 €/mes + IVA por las tres (reparto del presupuesto de CBRE); la luz la paga el centro. Parque de Wendy: alquiler 0 y 100 €/mes por máquina de suministros (línea Luz). Local híbrido: 1.500 €/mes, las máquinas pagan la mitad (750 €, repartidos como en el Boulevard: 320 / 195 / 235) y 100 €/mes de suministros por máquina. Coste de máquina precargado a 0: el cálculo es solo de caja.',items:[['alq','Alquiler del espacio (sin IVA)',0,3000,10,alq,'€'],['luz','Luz',0,300,5,0,'€'],['sum','Otros suministros (agua, internet)',0,600,5,sum,'€'],['seg','Seguro de RC (250 €/año entre las tres)',0,100,1,7,'€'],['otf','Software, limpieza y otros',0,600,5,otf,'€'],['nay','Cuota Nayax del lector (sin IVA)',0,60,1,15,'€'],['inv','Coste de la máquina (amortización)',0,60000,250,0,'€'],['amo','Amortizar en',12,96,6,48,'meses']]});
 const PERS={t:'Colaborador',seg:true,items:[['sueldo','Sueldo fijo (coste empresa)',0,3500,25,600,'€/mes','fijo'],['pven','Porcentaje sobre ventas',0,40,.5,10,'%','ventas'],['pben','Porcentaje sobre beneficio',0,60,1,15,'%','beneficio']]};
 const CUP=[['vcal','Vaso caliente 12 oz',0,.3,.005,.07,'€'],['vfri','Vaso frío 500 ml',0,.3,.005,.09,'€'],['tapa','Tapa',0,.3,.005,.07,'€'],['pfri','Bebidas con hielo',0,100,5,10,'%'],['imp','Recargo de importación',0,60,5,30,'%']];
 const cup=V=>((1-V.pfri/100)*V.vcal+V.pfri/100*V.vfri+V.tapa)*(1+V.imp/100);
@@ -95,9 +95,9 @@ const COM=['com','Extra tarjetas corporativas/internacionales (media)',0,.1,.005
 const M=[
  {id:'robot',name:'Café Robot',u:'café',us:'cafés',sub:'Kalerm + brazo · precios de la carta, factura La Brasileña y leche Lacturale.',groups:[SALE(2.2,10,60,'cafés',4),
   {t:'Ingredientes y consumibles',note:'Ticket medio 2,20 €: precios de la carta (Normal 1,20–2,80 €; XL +0,50; hielo +0,70; avena +0,40) ponderados con una mezcla supuesta (60 % Normal, 30 % XL, 10 % hielo, 10 % avena). Medias: 12 g de café, 135 ml de leche (90 % entera a 0,97 €/L + 10 % avena a 2,20 €/L) y 9 g de sirope y azúcar. Café 24,05 €/kg. Vasos de China: caliente 0,07 €, frío 0,09 €, tapa 0,07 €, más importación.',items:[
-   ['gcafe','Café molido por bebida',7,20,.5,12,'g'],['pcafe','Precio del café',10,40,.05,24.05,'€/kg'],['leche','Leche media por bebida',0,300,5,135,'ml'],['pleche','Precio de la leche (sin IVA)',.5,3,.01,1.09,'€/L'],['sir','Sirope medio por bebida',0,30,1,9,'g'],['psir','Precio del sirope',3,20,.1,9,'€/kg'],...CUP,['otros','Agua, palito, merma',0,.2,.01,.03,'€/ud'],COM]},
+   ['gcafe','Café molido por bebida',7,20,.5,12,'g'],['pcafe','Precio del café',10,40,.05,24.05,'€/kg'],['leche','Leche media por bebida',0,300,5,135,'ml'],['pleche','Precio de la leche (sin IVA)',.5,3,.01,1.09,'€/L'],['sir','Sirope medio por bebida',0,30,1,9,'g'],['psir','Precio del sirope',3,20,.1,9,'€/kg'],...CUP,['otros','Agua, palito, merma',0,.2,.01,.03,'€/ud'],COM,['abol','Tickets con bollito (local híbrido)',0,100,5,0,'%'],['pbol','Precio del bollito (con IVA)',0,4,.05,1.5,'€'],['cbol','Coste del bollito envasado',0,2,.05,.5,'€']]},
   FIX(750,30,70),PERS],
-  parts:V=>[['Café',V.gcafe/1000*V.pcafe,'#00463c'],['Leche',V.leche/1000*V.pleche,'#7fb8a4'],['Sirope',V.sir/1000*V.psir,'#c7a26b'],['Vaso y tapa',cup(V),'#9aa7b8'],['Agua, palito, merma',V.otros,'#c9d6cf']]},
+  parts:V=>[['Café',V.gcafe/1000*V.pcafe,'#00463c'],['Leche',V.leche/1000*V.pleche,'#7fb8a4'],['Sirope',V.sir/1000*V.psir,'#c7a26b'],['Vaso y tapa',cup(V),'#9aa7b8'],['Agua, palito, merma',V.otros,'#c9d6cf'],['Bollito (media por ticket)',(V.abol||0)/100*V.cbol,'#e0b36a']]},
  {id:'trabajadores',name:'Café Trabajadores',u:'café',us:'cafés',sub:'CF300 del pasillo de personal · café en grano, leche en polvo y solubles. Cantidades estimadas.',groups:[SALE(1.5,10,40,'cafés',3),
   {t:'Ingredientes y consumibles',note:'Café a precio de factura (24,05 €/kg); leche en polvo a 13,60 €/kg. Gramos y solubles: supuestos.',items:[
    ['gcafe','Café molido por bebida',5,14,.5,8,'g'],['pcafe','Precio del café',10,40,.05,24.05,'€/kg'],['gpol','Leche en polvo media por bebida',0,25,.5,8,'g'],['ppol','Precio de la leche en polvo',3,25,.05,13.6,'€/kg'],['gsol','Solubles medios (cacao, té, descafeinado)',0,20,.5,3,'g'],['psol','Precio de los solubles',3,40,.5,12,'€/kg'],...CUP,['otros','Agua, palito, merma',0,.2,.01,.02,'€/ud'],COM]},
@@ -121,7 +121,7 @@ const fmt=(i,v)=>{const u=i[6];if(u==='€'||u.startsWith('€/'))return (i[4]>=
 const $=id=>document.getElementById(id);
 
 function model(m){
- const V=S[m.id],P=V.precio,Pn=P/(1+V.iva/100);
+ const V=S[m.id],P=V.precio+(V.abol||0)/100*(V.pbol||0),Pn=P/(1+V.iva/100);
  const parts=[...m.parts(V),['Comisión Nayax',nay(P)+V.com,'#ff6f59']];
  const cv=parts.reduce((a,p)=>a+p[1],0),u=Pn-cv;
  const amort=V.amo?V.inv/V.amo:0,F=V.alq+(V.luz||0)+V.sum+V.seg+V.otf+V.nay+amort;
@@ -216,8 +216,8 @@ function draw(m,r){
  if(V.vol>0&&V.vol<=xmax){const vx=x(V.vol);s+=`<line x1="${vx}" x2="${vx}" y1="${T}" y2="${H-B}" stroke="var(--mute)"/><text x="${vx+6}" y="${T+12}" style="font-size:12px">previsto ${num(V.vol)}</text>`}
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
 }
-const LOC={robot:[750,30],trabajadores:[450,10],pinkpop:[550,10]};let loc='bou';
-function applyLoc(m){const [a,l]=LOC[m.id];S[m.id].alq=loc==='bou'?a:0;S[m.id].luz=loc==='bou'?0:100;S[m.id].sum=loc==='bou'?l:0;S[m.id].dias=loc==='bou'?30:13}
+const LOC={robot:[750,30,320],trabajadores:[450,10,195],pinkpop:[550,10,235]};let loc='bou';
+function applyLoc(m){const [a,l,h]=LOC[m.id],V=S[m.id];V.alq=loc==='bou'?a:loc==='local'?h:0;V.luz=loc==='bou'?0:100;V.sum=loc==='bou'?l:0;V.dias=loc==='park'?13:30;if(m.id==='robot')V.abol=loc==='local'?40:0}
 function paintLoc(){document.querySelectorAll('#loc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===loc))}
 $('loc').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;loc=b.dataset.l;M.forEach(applyLoc);paintLoc();layout()});
 paintLoc();
